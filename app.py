@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from functools import wraps
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import (Flask, abort, flash, make_response, redirect, render_template,
                    request, send_file, send_from_directory, session, url_for)
@@ -266,13 +267,13 @@ login_attempts = {}
 def login():
     if no_users():
         return redirect(url_for("setup"))
-    key = request.remote_addr or "unknown"
-    lock = login_attempts.get(key, {"count": 0, "until": 0})
     if request.method == "POST":
+        username = (request.form.get("username") or "").strip()
+        key = (request.remote_addr or "unknown") + ":" + username.casefold()
+        lock = login_attempts.get(key, {"count": 0, "until": 0})
         if time.time() < lock["until"]:
             flash("Too many failed attempts. Please wait a minute and try again.", "error")
         else:
-            username = (request.form.get("username") or "").strip()
             password = request.form.get("password") or ""
             with db_session() as con:
                 user = con.execute("SELECT * FROM app_users WHERE username=? COLLATE NOCASE AND is_active=1", (username,)).fetchone()
@@ -283,7 +284,10 @@ def login():
                 session["user"], session["role"] = user["username"], user["role"]
                 audit("login_success")
                 target = request.args.get("next", "")
-                return redirect(target if target.startswith("/") and not target.startswith("//") else url_for("dashboard"))
+                parsed = urlsplit(target)
+                if target.startswith("/") and not target.startswith("//") and not parsed.scheme and not parsed.netloc and "\\" not in target:
+                    return redirect(target)
+                return redirect(url_for("dashboard"))
             lock["count"] += 1
             if lock["count"] >= 5:
                 lock = {"count": 0, "until": time.time() + 60}
@@ -832,3 +836,4 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
+
