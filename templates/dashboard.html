@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Dashboard · Student Management{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Overview · {{ today }}</p><h1>Dashboard</h1></div><a class="button primary" href="{{ url_for('students') }}">Manage students</a></div>
+<section class="stats">
+  <article class="stat"><span>Total students</span><strong>{{ total }}</strong></article>
+  <article class="stat"><span>Departments</span><strong>{{ departments }}</strong></article>
+  <article class="stat"><span>Present today</span><strong>{{ present }}</strong></article>
+  <article class="stat"><span>Fee balance</span><strong>{{ '%.2f'|format(fee_balance) }}</strong></article>
+  <article class="stat"><span>Male students</span><strong>{{ male }}</strong></article>
+  <article class="stat"><span>Female students</span><strong>{{ female }}</strong></article>
+</section>
+<section class="split"><article class="panel"><div class="panel-heading"><h2>Students by department</h2></div>
+  {% if chart %}<div class="bar-list">{% for row in chart %}<div class="bar-row"><span>{{ row.department or 'Unassigned' }}</span><div class="bar-track"><i style="width:{{ (row.count / total * 100) if total else 0 }}%"></i></div><b>{{ row.count }}</b></div>{% endfor %}</div>{% else %}<p class="muted">Add students to see department totals.</p>{% endif %}
+  </article><article class="panel"><div class="panel-heading"><h2>Quick actions</h2></div><div class="action-grid">
+    <a href="{{ url_for('students') }}">Student records</a><a href="{{ url_for('attendance') }}">Take attendance</a><a href="{{ url_for('attendance_report') }}">Attendance report</a><a href="{{ url_for('fees') }}">Fee management</a><a href="{{ url_for('exams') }}">Exam marks</a><a href="{{ url_for('export_csv') }}">Export CSV</a><a href="{{ url_for('export_xlsx') }}">Export Excel</a><a href="{{ url_for('export_pdf') }}">Export PDF</a>
+    {% if current_role == 'admin' %}<a href="{{ url_for('import_csv') }}">Import CSV</a><a href="{{ url_for('audit_log') }}">Audit log</a><a href="{{ url_for('backup') }}">Download backup</a><a href="{{ url_for('restore') }}">Restore backup</a>{% endif %}
+  </div></article></section>
+<section class="panel"><div class="panel-heading"><h2>Recent students</h2><a href="{{ url_for('students') }}">View all →</a></div>
+  {% if students %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Roll</th><th>Department</th><th>Year</th><th></th></tr></thead><tbody>{% for s in students %}<tr><td>{{ s.name }}</td><td>{{ s.roll }}</td><td>{{ s.department }}</td><td>{{ s.year }}</td><td><a href="{{ url_for('student_profile', roll=s.roll) }}">Profile</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No students yet. Add your first record from the Students page.</p>{% endif %}
+</section>{% endblock %}

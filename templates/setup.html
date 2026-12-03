@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}First-time setup{% endblock %}{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">First-time setup</p><h1>Create your administrator account</h1>
+  <p class="muted">This account will have full access to the student records.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username<input name="username" minlength="3" maxlength="32" required autocomplete="username"></label>
+    <label>Password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+    <button class="primary">Create admin account</button>
+  </form>
+</section>{% endblock %}

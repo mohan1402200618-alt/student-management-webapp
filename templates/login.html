@@ -1,1 +1,10 @@
-{% extends 'base.html' %}{% block body %}<section class="panel narrow"><h2>Sign in</h2><form method="post"><label>Username<input name="username" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form><p class="muted">First-time demo login: admin / admin123. Change this before using real student information.</p></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Sign in{% endblock %}{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Student records</p><h1>Sign in</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username<input name="username" required autocomplete="username" autofocus></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="primary">Sign in</button>
+  </form>
+</section>{% endblock %}

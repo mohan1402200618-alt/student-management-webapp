@@ -1,5 +1,12 @@
 __pycache__/
-*.pyc
+*.py[cod]
 .env
-students.db
+.venv/
+venv/
+data/
 instance/
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.restore
