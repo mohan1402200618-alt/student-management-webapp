@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: student-management-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SETUP_TOKEN
+        generateValue: true
+      - key: HTTPS_ONLY
+        value: "1"
+      - key: DATABASE_PATH
+        value: /tmp/student_management.db
+      - key: UPLOAD_DIRECTORY
+        value: /tmp/student_uploads
+
