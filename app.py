@@ -242,7 +242,11 @@ def home():
 def setup():
     if not no_users():
         return redirect(url_for("login"))
+    setup_token = os.environ.get("SETUP_TOKEN")
     if request.method == "POST":
+        if setup_token and not hmac.compare_digest(request.form.get("setup_token", ""), setup_token):
+            flash("The setup code is incorrect.", "error")
+            return render_template("setup.html", setup_token_required=True), 403
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
         if len(username) < 3 or len(username) > 32 or not all(c.isalnum() or c in "_.-" for c in username):
@@ -257,7 +261,7 @@ def setup():
             session["user"], session["role"] = username, "admin"
             audit("first_admin_created")
             return redirect(url_for("dashboard"))
-    return render_template("setup.html")
+    return render_template("setup.html", setup_token_required=bool(setup_token))
 
 
 login_attempts = {}
