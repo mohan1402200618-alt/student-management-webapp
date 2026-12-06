@@ -4,8 +4,10 @@
   <p class="muted">This account will have full access to the student records.</p>
   <form method="post" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if setup_token_required %}<label>Deployment setup code<input type="password" name="setup_token" required autocomplete="off"><small>Find this code in the SETUP_TOKEN environment setting on Render.</small></label>{% endif %}
     <label>Username<input name="username" minlength="3" maxlength="32" required autocomplete="username"></label>
     <label>Password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
     <button class="primary">Create admin account</button>
   </form>
 </section>{% endblock %}
+
